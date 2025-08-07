@@ -1,0 +1,36 @@
+# Docker Compose 파일 버전 정의
+version: '3.8'
+
+# 실행하려는 서비스(컨테이너)들 정의
+services:
+  # 서비스 이름 (원하는 대로 지정 가능)
+  db:
+    # 사용할 Docker 이미지 (PostgreSQL 버전 14)
+    image: postgres:14
+
+    # 실행될 컨테이너의 이름
+    container_name: tastelog_local_db
+
+    # 컨테이너 환경 변수 설정
+    environment:
+      # PostgreSQL 데이터베이스 이름 (요청하신 이름)
+      - POSTGRES_DB=tastelog_local
+      # PostgreSQL 접속 유저 이름
+      - POSTGRES_USER=root
+      # PostgreSQL 접속 비밀번호
+      - POSTGRES_PASSWORD=1234
+      # 컨테이너의 타임존 설정 (한국 시간)
+      - TZ=Asia/Seoul
+
+    # 포트 매핑 (내 PC의 5432 포트 -> 컨테이너의 5432 포트)
+    # IntelliJ나 다른 프로그램이 localhost:5432로 접속할 수 있게 함
+    ports:
+      - "5432:5432"
+
+    # 볼륨 매핑 (데이터 영속성을 위해)
+    # 컨테이너가 삭제되어도 데이터는 내 PC의 ./postgres-data 폴더에 보존됨
+    volumes:
+      - ./postgres-data:/var/lib/postgresql/data
+
+    # Docker가 시작될 때 항상 컨테이너를 재시작
+    restart: always
